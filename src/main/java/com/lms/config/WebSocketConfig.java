@@ -8,6 +8,8 @@ import org.springframework.web.socket.config.annotation.EnableWebSocket;
 import org.springframework.web.socket.config.annotation.WebSocketConfigurer;
 import org.springframework.web.socket.config.annotation.WebSocketHandlerRegistry;
 
+import java.util.Arrays;
+
 /**
  * WebSocket configuration for live classroom signaling.
  * Registers the signaling endpoint that handles WebRTC peer connection negotiation.
@@ -24,7 +26,11 @@ public class WebSocketConfig implements WebSocketConfigurer {
 
     @Override
     public void registerWebSocketHandlers(WebSocketHandlerRegistry registry) {
+        String[] origins = Arrays.stream(allowedOrigins.split(","))
+                .map(String::trim)
+                .filter(s -> !s.isEmpty())
+                .toArray(String[]::new);
         registry.addHandler(signalingHandler, "/ws/signaling")
-                .setAllowedOrigins(allowedOrigins.split(","));
+                .setAllowedOrigins(origins);
     }
 }
