@@ -14,7 +14,7 @@ import com.lms.modules.live.repository.LiveSessionRepository;
 import com.lms.modules.user.entity.UserEntity;
 import com.lms.modules.user.repository.UserRepository;
 import com.lms.common.enums.RecordingStatus;
-import com.lms.modules.course.service.AzureBlobStorageService;
+import com.lms.modules.course.service.S3StorageService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
@@ -53,7 +53,7 @@ public class LiveSessionService {
     private RoomService roomService;
 
     @Autowired
-    private AzureBlobStorageService azureBlobStorageService;
+    private S3StorageService storageService;
 
     @Transactional
     public LiveSessionEntity createSession(LiveSessionRequest request, String teacherEmail) {
@@ -222,7 +222,7 @@ public class LiveSessionService {
         liveSessionRepository.saveAndFlush(session);
 
         try {
-            String fileUrl = azureBlobStorageService.uploadFile(file);
+            String fileUrl = storageService.uploadFile(file);
             session.setRecordingUrl(fileUrl);
             session.setRecordingStatus(RecordingStatus.AVAILABLE);
         } catch (Exception e) {

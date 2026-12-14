@@ -1,7 +1,7 @@
 package com.lms.modules.course.controller;
 
 import com.lms.common.dto.ApiResponse;
-import com.lms.modules.course.service.AzureBlobStorageService;
+import com.lms.modules.course.service.S3StorageService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -17,7 +17,7 @@ import java.util.Map;
 public class UploadController {
 
     @Autowired
-    private AzureBlobStorageService azureBlobStorageService;
+    private S3StorageService storageService;
 
     @PostMapping
     @PreAuthorize("isAuthenticated()")
@@ -26,14 +26,14 @@ public class UploadController {
             if (file.isEmpty()) {
                 return ResponseEntity.badRequest().body(ApiResponse.error("File is empty"));
             }
-            String fileUrl = azureBlobStorageService.uploadFile(file);
+            String fileUrl = storageService.uploadFile(file);
             Map<String, String> data = new HashMap<>();
             data.put("url", fileUrl);
             data.put("fileName", file.getOriginalFilename());
             data.put("fileType", file.getContentType());
             data.put("fileSize", String.valueOf(file.getSize()));
 
-            return ResponseEntity.ok(ApiResponse.success("File uploaded successfully to Azure Blob Storage", data));
+            return ResponseEntity.ok(ApiResponse.success("File uploaded successfully", data));
         } catch (Exception e) {
             return ResponseEntity.internalServerError().body(ApiResponse.error("Failed to upload file: " + e.getMessage()));
         }
